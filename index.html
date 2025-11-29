@@ -1,0 +1,237 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Study Time Analyzer - Track Your Academic Performance</title>
+    <link rel="stylesheet" href="styles.css">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+    <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>
+</head>
+<body>
+    <!-- Navigation -->
+    <nav class="navbar">
+        <div class="nav-container">
+            <div class="logo">
+                <svg width="32" height="32" viewBox="0 0 32 32" fill="none">
+                    <rect width="32" height="32" rx="8" fill="url(#gradient1)"/>
+                    <path d="M16 8L20 12H18V20H14V12H12L16 8Z" fill="white"/>
+                    <path d="M10 22H22V24H10V22Z" fill="white"/>
+                    <defs>
+                        <linearGradient id="gradient1" x1="0" y1="0" x2="32" y2="32">
+                            <stop offset="0%" stop-color="#667eea"/>
+                            <stop offset="100%" stop-color="#764ba2"/>
+                        </linearGradient>
+                    </defs>
+                </svg>
+                <span>Study Time Analyzer</span>
+            </div>
+            <div class="nav-links">
+                <a href="#dashboard" class="nav-link active">Dashboard</a>
+                <a href="#analytics" class="nav-link">Analytics</a>
+                <a href="#insights" class="nav-link">Insights</a>
+                <a href="#data" class="nav-link">Manage Data</a>
+            </div>
+        </div>
+    </nav>
+
+    <!-- Hero Section -->
+    <section class="hero">
+        <div class="hero-content">
+            <h1 class="hero-title">Track Your Study Journey</h1>
+            <p class="hero-subtitle">Analyze study patterns, optimize productivity, and achieve academic excellence</p>
+            <div class="hero-stats">
+                <div class="stat-card">
+                    <div class="stat-value" id="totalHours">0</div>
+                    <div class="stat-label">Total Hours</div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-value" id="avgScore">0%</div>
+                    <div class="stat-label">Avg Score</div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-value" id="productivity">0</div>
+                    <div class="stat-label">Productivity</div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-value" id="subjects">0</div>
+                    <div class="stat-label">Subjects</div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Main Dashboard -->
+    <main class="container">
+        <!-- Quick Actions -->
+        <section class="quick-actions">
+            <button class="action-btn primary" onclick="showAddDataModal()">
+                <svg width="20" height="20" viewBox="0 0 20 20" fill="currentColor">
+                    <path d="M10 5V15M5 10H15" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>
+                </svg>
+                Add Study Session
+            </button>
+            <button class="action-btn secondary" onclick="exportData()">
+                <svg width="20" height="20" viewBox="0 0 20 20" fill="currentColor">
+                    <path d="M10 12V4M10 12L7 9M10 12L13 9M4 16H16" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>
+                </svg>
+                Export Data
+            </button>
+            <button class="action-btn secondary" onclick="importData()">
+                <svg width="20" height="20" viewBox="0 0 20 20" fill="currentColor">
+                    <path d="M10 4V12M10 4L7 7M10 4L13 7M4 16H16" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>
+                </svg>
+                Import CSV
+            </button>
+        </section>
+
+        <!-- Charts Grid -->
+        <div class="charts-grid">
+            <!-- Study Trends Chart -->
+            <div class="chart-card large">
+                <div class="card-header">
+                    <h3>Study Time Trends</h3>
+                    <div class="chart-controls">
+                        <select id="trendPeriod" onchange="updateTrendChart()">
+                            <option value="7">Last 7 Days</option>
+                            <option value="14" selected>Last 14 Days</option>
+                            <option value="30">Last 30 Days</option>
+                            <option value="all">All Time</option>
+                        </select>
+                    </div>
+                </div>
+                <div class="chart-container">
+                    <canvas id="trendChart"></canvas>
+                </div>
+            </div>
+
+            <!-- Subject Distribution -->
+            <div class="chart-card">
+                <div class="card-header">
+                    <h3>Study Distribution</h3>
+                </div>
+                <div class="chart-container">
+                    <canvas id="distributionChart"></canvas>
+                </div>
+            </div>
+
+            <!-- Performance Chart -->
+            <div class="chart-card">
+                <div class="card-header">
+                    <h3>Performance Overview</h3>
+                </div>
+                <div class="chart-container">
+                    <canvas id="performanceChart"></canvas>
+                </div>
+            </div>
+
+            <!-- Correlation Chart -->
+            <div class="chart-card large">
+                <div class="card-header">
+                    <h3>Study Hours vs Test Scores</h3>
+                    <span class="correlation-badge" id="correlationBadge">Correlation: 0.00</span>
+                </div>
+                <div class="chart-container">
+                    <canvas id="correlationChart"></canvas>
+                </div>
+            </div>
+
+            <!-- Productivity Chart -->
+            <div class="chart-card">
+                <div class="card-header">
+                    <h3>Productivity by Subject</h3>
+                </div>
+                <div class="chart-container">
+                    <canvas id="productivityChart"></canvas>
+                </div>
+            </div>
+        </div>
+
+        <!-- Insights Section -->
+        <section class="insights-section" id="insights">
+            <h2 class="section-title">AI-Powered Insights</h2>
+            <div class="insights-grid" id="insightsContainer">
+                <!-- Insights will be dynamically generated -->
+            </div>
+        </section>
+
+        <!-- Data Table -->
+        <section class="data-section" id="data">
+            <div class="section-header">
+                <h2 class="section-title">Study Sessions</h2>
+                <div class="table-controls">
+                    <input type="text" id="searchInput" placeholder="Search..." class="search-input">
+                    <select id="filterSubject" onchange="filterTable()">
+                        <option value="">All Subjects</option>
+                    </select>
+                </div>
+            </div>
+            <div class="table-container">
+                <table class="data-table" id="dataTable">
+                    <thead>
+                        <tr>
+                            <th>Date</th>
+                            <th>Subject</th>
+                            <th>Study Hours</th>
+                            <th>Test Score</th>
+                            <th>Productivity</th>
+                            <th>Actions</th>
+                        </tr>
+                    </thead>
+                    <tbody id="tableBody">
+                        <!-- Data will be populated dynamically -->
+                    </tbody>
+                </table>
+            </div>
+        </section>
+    </main>
+
+    <!-- Add Data Modal -->
+    <div class="modal" id="addDataModal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h3>Add Study Session</h3>
+                <button class="close-btn" onclick="closeModal()">&times;</button>
+            </div>
+            <form id="addDataForm" onsubmit="addStudySession(event)">
+                <div class="form-group">
+                    <label for="date">Date</label>
+                    <input type="date" id="date" required>
+                </div>
+                <div class="form-group">
+                    <label for="subject">Subject</label>
+                    <input type="text" id="subject" placeholder="e.g., Mathematics" required>
+                </div>
+                <div class="form-group">
+                    <label for="hours">Study Hours</label>
+                    <input type="number" id="hours" step="0.5" min="0.5" max="24" placeholder="e.g., 2.5" required>
+                </div>
+                <div class="form-group">
+                    <label for="score">Test Score (%)</label>
+                    <input type="number" id="score" min="0" max="100" placeholder="e.g., 85" required>
+                </div>
+                <div class="form-actions">
+                    <button type="button" class="btn-secondary" onclick="closeModal()">Cancel</button>
+                    <button type="submit" class="btn-primary">Add Session</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- Footer -->
+    <footer class="footer">
+        <div class="footer-content">
+            <p>&copy; 2025 Study Time Analyzer. Study smarter, not harder.</p>
+            <div class="footer-links">
+                <a href="#about">About</a>
+                <a href="#privacy">Privacy</a>
+                <a href="#contact">Contact</a>
+            </div>
+        </div>
+    </footer>
+
+    <script src="app.js"></script>
+</body>
+</html>
